@@ -55,4 +55,43 @@ List<String> all = MuskelProcessor.from(1, 2, 3, 4, 5, 6)
 	.getFirst();
 ```
 
+Tutti gli esempi visti fino a ora erano eseguiti dallo stesso thread (main). E' possibile parallelizzare il programma spostando parte del programma su un altro thread:
 
+```java
+MuskelProcessor.from(1, 2, 3, 4, 5, 6)
+       //MuskelContext definisce i Thread pool disponibili per il contesto di esecuzione locale
+	.withContext(MuskelContext.builder().local().build())
+ //executeOn causa l'esecuzione del frammento di programma successivo su un altro Thread
+	.executeOn(MuskelExecutor.DEFAULT_LOCAL)
+	.map(i -> Thread.currentThread().getName() +  " Hello World " + i).toList()
+	.subscribe(s -> System.out.println(s));
+		
+System.out.println("Passato");
+```
+Avendo eseguito parte del programma su un altro Thread, la scritta "Passato" viene stampata prima dei messaggi "Hello World "
+```sh
+Passato
+[[default]-0 Hello World 1, [default]-0 Hello World 2, [default]-0 Hello World 3, [default]-0 Hello World 4, [default]-0 Hello World 5, [default]-0 Hello World 6]
+```
+
+Lo stesso programma può essere eseguito in remoto modificando il context:
+
+```java
+List<String> all = MuskelProcessor
+	.from(1, 2, 3, 4, 5, 6)
+	.withContext(
+	     MuskelContext.builder().client()
+		.addAddress("localhost:5701").name("muskel")
+		.password("password").build())
+	.executeOn(MuskelExecutor.DEFAULT_REMOTE)
+	.map(i -> Thread.currentThread().getName() + " Hello World "+ i)
+        .toList()
+	.toLocal()
+	.toBlocking()
+	.getFirst();
+```
+
+```sh
+[QueuePoolEmiter-2 Hello World 1, QueuePoolEmiter-2 Hello World 2, QueuePoolEmiter-2 Hello World 3, QueuePoolEmiter-2 Hello World 4, QueuePoolEmiter-2 Hello World 5, QueuePoolEmiter-2 Hello World 6]
+
+```
