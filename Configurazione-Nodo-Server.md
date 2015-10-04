@@ -2,8 +2,21 @@ Il nodo server è un jar eseguibile che ha il compito di eseguire le richieste p
 
 Ogni nodo server effettua il discovery di altri nodi utilizzando uno specifico indirizzo di multicast per poi connettersi via tcp alla porta selezionata in fase di startup.
 
-Tutti i client ed i server appartenenti allo stesso cluster devono avere le stesse credenziali
+Tutti i client ed i server appartenenti allo stesso cluster devono avere le stesse credenziali.
 
+I parametri di configurazione del server mostrati di seguito possono essere inseriti in due modi:
+
+1) Command Line indicando --Comando
+
+```sh
+$ java -jar muskel-server-x.y.z.jar --portNumber=3600 ...
+```
+
+2) All'interno di un file di properties 
+
+```sh
+$ java -jar muskel-server-x.y.z.jar --spring.config.location=/var/tmp/example.properties
+```
 | Comando  | De  | Default |
 | :------------ |:---------------:| :-----:|
 | userName      | Username da utilizzare per l'autenticazione dei client e server | muskel |
@@ -15,3 +28,59 @@ Tutti i client ed i server appartenenti allo stesso cluster devono avere le stes
 | multicastPort|  Il numero di porta del gruppo di multicast utilizzato per la ricerca degli altri nodi server       |    54327 |
 | logging.path|  E' il path dove scrivere il file di log spring.log      |    /tmp |
 | localexecutors|  E' possibile definire i nomi dei thread pool locali e il loro pool size. Il formato è nome:poolsize oppure nome (in questo caso prende il pool size della macchina).       |    local:Numero Thread |
+
+
+### Creazione Plugin Custom sul nodo Server
+
+E' possibile definire dei servizi custom (esempio dao, servizi custom) in modo che vengano inizializzati in fase di startup del singolo nodo server. Per far ciò è necessario:
+
+1) Creare un jar contenente il servizio desiderato che deve essere annotato come un servizio di spring (vedi https://spring.io/)
+
+Esempio:
+
+```java
+import org.springframework.stereotype.*
+import org.springframework.beans.factory.annotation.*
+
+@Component
+public class MyBean {
+
+    @Bean
+    public MyService createMyService() {
+      return new MyServiceImpl();
+    }
+
+}
+
+```
+
+2) Unzippare il jar del server e copiare il jar contenente il servizio all'interno della cartella lib
+```sh
+$ unzip -q muskel-server-x.y.z.jar
+$ cp /var/tmp/myplugin.jar lib/
+$ java org.springframework.boot.loader.JarLauncher
+```
+
+Lato client, attraverso l'annotazione ```@SpringAware ``` e  ```@Inject``` è possibile annotare i servizi la cui istanza deve essere iniettata nel momento in cui la funzione viene eseguita sul nodo server. Di seguito un esempio
+
+```java
+import com.hazelcast.spring.context.SpringAware;
+import javax.inject.Inject;
+
+
+@SpringAware
+public class MyFunction implements SerializableFunction<String,String>{
+
+   @Inject
+   private transient MyService myService;
+
+   public String apply(String input) {
+
+    myService.mycustomOperation(..);
+
+    ...
+   }
+
+}
+
+```
