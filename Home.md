@@ -6,6 +6,9 @@ Requisiti:
 * Java 1.8+
 * Maven (per la sola compilazione)
 
+[[Build]]
+
+
 
 <code>getDataFromLocalMemory()		
 .skip(10)		
