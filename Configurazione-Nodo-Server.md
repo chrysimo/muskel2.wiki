@@ -27,7 +27,8 @@ $ java -jar muskel-server-x.y.z.jar --spring.config.location=/var/tmp/example.pr
 | multicastGroup| Il nome del gruppo di multicast utilizzato per la ricerca degli altri nodi server        |    224.2.2.3 |
 | multicastPort|  Il numero di porta del gruppo di multicast utilizzato per la ricerca degli altri nodi server       |    54327 |
 | logging.path|  E' il path dove scrivere il file di log spring.log      |    /tmp |
-| localexecutors|  E' possibile definire i nomi dei thread pool locali e il loro pool size. Il formato è nome:poolsize oppure nome (in questo caso prende il pool size della macchina).       |    local:Numero Thread |
+| localexecutors|  E' possibile definire i nomi dei thread pool locali e il loro pool size. Il formato è nome:poolsize oppure nome (in questo caso prende il pool size della macchina). E' possibile definire più threadpool locali che devono essere separati da ,       |    local:Numero Thread |
+|clientPoolSize| E' il numero massimo di Thread, per client, che il server rende disponibili|16
 
 
 ### Creazione Plugin Custom sul nodo Server
