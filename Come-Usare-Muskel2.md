@@ -129,12 +129,29 @@ List<String> all = MuskelProcessor
 		    .toList()
 		    .toBlocking()
 		    .getFirst();
-		System.out.println(all);
+System.out.println(all);
 ```
 
 Il risultato è che il nome del thread che esegue la map cambia ad ogni invocazione:
 ```sh
 [[default]-1 Hello World 1, [default]-2 Hello World 2, [default]-3 Hello World 3, [default]-4 Hello World 4, [default]-5 Hello World 5, [default]-6 Hello World 6]
+```
+La versione remota è molto simile:
 
-
+```java
+List<String> all = MuskelProcessor
+			.from(1, 2, 3, 4, 5, 6)
+			.withContext(MuskelContext.builder().client()
+					.addAddress("localhost:5701").name("muskel")
+					.password("password").build())
+				.map(i -> Thread.currentThread().getName() + " Hello World "
+						+ i, MuskelExecutor.DEFAULT_REMOTE)
+			.toList()
+			.toBlocking()
+			.getFirst();
+System.out.println(all);
+```
+Con il medesimo risultato ma stampando il nome dei thread remoti:
+```sh
+[cached11 Hello World 1, cached10 Hello World 2, cached8 Hello World 3, cached3 Hello World 4, cached13 Hello World 5, cached7 Hello World 6]
 ```
