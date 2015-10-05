@@ -159,6 +159,91 @@ Con il medesimo risultato ma stampando il nome dei thread remoti:
 
 ### Service Injection
 
-Il seguente esempio è disponibile nella directory examples/ServiceInject e mostra come creare ed utilizzare un servizio su un nodo server ed utilizzarlo
+Il seguente esempio è disponibile nella directory examples/ServiceInject e mostra come sia possibile definire dei servizi custom (esempio dao, servizi custom) in modo che vengano inizializzati in fase di startup del singolo nodo server. Per far ciò è necessario:
 
 
+1) Creare un jar contenente i servizi desiderati che devono essere inizializzati con ```java @Configuration ``` di spring (vedi https://spring.io/). La classe annotata deve avere package it.reactive.muskel.server.*
+
+La classe che implementa il servizio:
+
+```java
+public class MyCustomServiceImpl implements MyCustomService{
+
+	@Override
+	public String doExecute(String value) {
+		return "Hello World " + value;
+	}
+
+}
+```
+La classe contenente la configurazione di spring
+
+```java
+package it.reactive.muskel.server.examples.config;
+
+import it.reactive.muskel.examples.MyCustomService;
+import it.reactive.muskel.examples.MyCustomServiceImpl;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class MyCustomServiceConfig {
+
+	@Bean
+	public MyCustomService createMyCustomService() {
+		return new MyCustomServiceImpl();
+	}
+}
+```
+
+2) Unzippare il jar del server e copiare il jar contenente il servizio all'interno della cartella lib
+```sh
+$ unzip -q muskel-server-x.y.z.jar
+$ cp /var/tmp/myplugin.jar lib/
+$ java org.springframework.boot.loader.JarLauncher
+```
+
+Lato client, attraverso l'annotazione ```@MuskelInjectAware``` e  ```@Inject``` è possibile annotare i servizi la cui istanza deve essere iniettata nel momento in cui la funzione viene eseguita sul nodo server. Di seguito un esempio
+
+```java
+import it.reactive.muskel.context.MuskelInjectAware;
+import javax.inject.Inject;
+
+
+@MuskelInjectAware
+public class MyInjectFuntion implements SerializableFunction<Integer, String> {
+
+private static final long serialVersionUID = 1L;
+
+@Inject
+private MyCustomService myService;
+
+@Override
+public String apply(Integer t) {
+      return myService.doExecute(String.valueOf(t));
+}
+}
+```
+
+Infine per utilizzare la funzione:
+```java
+List<String> results =  MuskelProcessor
+			.from(1, 2, 3, 4, 5, 6)
+			.withContext(
+				MuskelContext.builder().client()
+					.addAddress("localhost:5701").name("muskel")
+					.password("password").build())
+				.map(new MyInjectFuntion(), MuskelExecutor.DEFAULT_REMOTE)
+				.toList()
+                                .toBlocking()
+                                .getFirst();
+System.out.println(results);
+```
+
+Siccome è possibile che il servizio custom non sia stato configurato su tutte le istanze server, può essere necessario richiedere che la funzione venga eseguita in uno o più nodi specifici. 
+Il nodo server può essere avviato (vedi parametri [[Configurazione Nodo Server]]) con una lista di gruppi esempio:
+
+```sh
+$ java -jar muskel-server-x.y.z.jar --groups=gruppo1,gruppo2,gruppo3
+```
+
+Lato client basta sostituire a ```java MuskelExecutor.DEFAULT_REMOTE ``` con ```java MuskelExecutor.buildRemote("gruppo1") ``` per eseguire l'operazione in un nodo qualunque fra quelli appartenenti al gruppo "gruppo1" oppure ```java MuskelExecutor.buildRemote("!gruppo1") ``` se si vuole eseguire in tutti i nodi che non vi appartengono.
