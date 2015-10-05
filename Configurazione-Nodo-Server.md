@@ -17,7 +17,7 @@ $ java -jar muskel-server-x.y.z.jar --portNumber=3600 ...
 ```sh
 $ java -jar muskel-server-x.y.z.jar --spring.config.location=/var/tmp/example.properties
 ```
-| Comando  | De  | Default |
+| Comando  | Descrizione  | Default |
 | :------------ |:---------------:| :-----:|
 | name      | Username da utilizzare per l'autenticazione dei client e server | muskel |
 | password      | Password da utilizzare per l'autenticazione dei client e server        |  password |
