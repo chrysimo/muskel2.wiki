@@ -4,7 +4,8 @@ I seguenti esempi mostrano come utilizzare la libreria Muskel2 per scrivere prog
 
 Puoi trovare ulteriori esempi nella directory examples del progetto
 
-### Esempio1
+### Hello World 
+Tutti gli esempi mostrati in questo paragrafo sono disponibili nella directory examples/HelloWorld
 
 Il seguente esempio trasforma uno stream di numeri in ingresso in un nuovo stream di stringhe come concatenazione del numero con una stringa statica "Hello World"
 
@@ -155,3 +156,9 @@ Con il medesimo risultato ma stampando il nome dei thread remoti:
 ```sh
 [cached11 Hello World 1, cached10 Hello World 2, cached8 Hello World 3, cached3 Hello World 4, cached13 Hello World 5, cached7 Hello World 6]
 ```
+
+### Service Injection
+
+Il seguente esempio è disponibile nella directory examples/ServiceInject e mostra come creare ed utilizzare un servizio su un nodo server ed utilizzarlo
+
+
