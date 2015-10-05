@@ -19,7 +19,7 @@ $ java -jar muskel-server-x.y.z.jar --spring.config.location=/var/tmp/example.pr
 ```
 | Comando  | De  | Default |
 | :------------ |:---------------:| :-----:|
-| userName      | Username da utilizzare per l'autenticazione dei client e server | muskel |
+| name      | Username da utilizzare per l'autenticazione dei client e server | muskel |
 | password      | Password da utilizzare per l'autenticazione dei client e server        |  password |
 | portNumber| Numero porta da aprire per la ricezione delle connessioni in ingresso        |    5701 |
 | portAutoIncrement| Se true il sistema cerca un nuova porta nel caso sia già in uso        |    true |
@@ -35,7 +35,7 @@ $ java -jar muskel-server-x.y.z.jar --spring.config.location=/var/tmp/example.pr
 
 E' possibile definire dei servizi custom (esempio dao, servizi custom) in modo che vengano inizializzati in fase di startup del singolo nodo server. Per far ciò è necessario:
 
-1) Creare un jar contenente il servizio desiderato che deve essere annotato come un servizio di spring (vedi https://spring.io/)
+1) Creare un jar contenente il servizio desiderato che deve essere annotato come un servizio di spring (vedi https://spring.io/). Il servizio deve avere come package it.reactive.muskel.server.*
 
 Esempio:
 
@@ -65,11 +65,11 @@ $ java org.springframework.boot.loader.JarLauncher
 Lato client, attraverso l'annotazione ```@SpringAware ``` e  ```@Inject``` è possibile annotare i servizi la cui istanza deve essere iniettata nel momento in cui la funzione viene eseguita sul nodo server. Di seguito un esempio
 
 ```java
-import com.hazelcast.spring.context.SpringAware;
+import it.reactive.muskel.context.MuskelInjectAware;
 import javax.inject.Inject;
 
 
-@SpringAware
+@MuskelInjectAware
 public class MyFunction implements SerializableFunction<String,String>{
 
    @Inject
