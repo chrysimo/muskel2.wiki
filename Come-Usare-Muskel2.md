@@ -78,20 +78,63 @@ Lo stesso programma può essere eseguito in remoto modificando il context:
 
 ```java
 List<String> all = MuskelProcessor
-	.from(1, 2, 3, 4, 5, 6)
-	.withContext(
-	     MuskelContext.builder().client()
-		.addAddress("localhost:5701").name("muskel")
-		.password("password").build())
-	.executeOn(MuskelExecutor.DEFAULT_REMOTE)
-	.map(i -> Thread.currentThread().getName() + " Hello World "+ i)
-        .toList()
-	.toLocal()
-	.toBlocking()
-	.getFirst();
+		      .from(1, 2, 3, 4, 5, 6)
+		      .withContext(
+		      // Le credenziali devono essere le stesse del server
+			 MuskelContext.builder().client()
+			.addAddress("localhost:5701").name("muskel")
+			.password("password").build())
+			// Il parametro DEFAULT_REMOTE è uno shortcut che indica di
+			// eseguire il comando in uno qualunque dei server remoti
+			.executeOn(MuskelExecutor.DEFAULT_REMOTE)
+			.map(i -> Thread.currentThread().getName() + " Hello World "
+						+ i)
+			// Il comando doOnNext funge da sonda e viene utilizzato in
+			// questo caso per far vedere che il programma viene eseguito
+			// sul nodo server
+			.doOnNext(i -> System.out.println("On Server: " + i)).toList()
+			.toLocal()
+                        .toBlocking()
+                        .getFirst();
+
+		System.out.println(all);
 ```
 
+Sul server viene loggato:
+```sh
+On Server: QueuePoolEmiter-2 Hello World 1
+On Server: QueuePoolEmiter-2 Hello World 2
+On Server: QueuePoolEmiter-2 Hello World 3
+On Server: QueuePoolEmiter-2 Hello World 4
+On Server: QueuePoolEmiter-2 Hello World 5
+On Server: QueuePoolEmiter-2 Hello World 6
+
+```
+Mentre sul client:
 ```sh
 [QueuePoolEmiter-2 Hello World 1, QueuePoolEmiter-2 Hello World 2, QueuePoolEmiter-2 Hello World 3, QueuePoolEmiter-2 Hello World 4, QueuePoolEmiter-2 Hello World 5, QueuePoolEmiter-2 Hello World 6]
+
+```
+
+E' possibile eseguire anche le singole funzioni map e flatMap in maniera concorrente sia in locale che in remoto:
+
+Di seguito la versione locale:
+
+```java
+List<String> all = MuskelProcessor
+		    .from(1, 2, 3, 4, 5, 6)
+		    .withContext(MuskelContext.builder().local().build())
+		    .map(i -> Thread.currentThread().getName() + " Hello World "
+						+ i, MuskelExecutor.DEFAULT_LOCAL)
+		    .toList()
+		    .toBlocking()
+		    .getFirst();
+		System.out.println(all);
+```
+
+Il risultato è che il nome del thread che esegue la map cambia ad ogni invocazione:
+```sh
+[[default]-1 Hello World 1, [default]-2 Hello World 2, [default]-3 Hello World 3, [default]-4 Hello World 4, [default]-5 Hello World 5, [default]-6 Hello World 6]
+
 
 ```
