@@ -246,4 +246,4 @@ Il nodo server può essere avviato (vedi parametri [[Configurazione Nodo Server]
 $ java -jar muskel-server-x.y.z.jar --groups=gruppo1,gruppo2,gruppo3
 ```
 
-Lato client basta sostituire a ```java MuskelExecutor.DEFAULT_REMOTE ``` con ```java MuskelExecutor.buildRemote("gruppo1") ``` per eseguire l'operazione in un nodo qualunque fra quelli appartenenti al gruppo "gruppo1" oppure ```java MuskelExecutor.buildRemote("!gruppo1") ``` se si vuole eseguire in tutti i nodi che non vi appartengono.
+Lato client basta sostituire a ``` MuskelExecutor.DEFAULT_REMOTE ``` con ``` MuskelExecutor.buildRemote("gruppo1") ``` per eseguire l'operazione in un nodo qualunque fra quelli appartenenti al gruppo "gruppo1" oppure ``` MuskelExecutor.buildRemote("!gruppo1") ``` se si vuole eseguire la funzione su un nodo non appartenente al gruppo.
