@@ -11,7 +11,7 @@ Per ogni metodo junit è stato realizzato un jmeter test che viene eseguito 10 v
 
 Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```map``` calcola se divisibile per uno dei primi n/2 numeri. Se si il numero viene escluso dalla lista risultante grazie all'uso della ```filter```.
 
-La versione parallela differisce nella sola chiamata al metodo map aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
+La versione parallela differisce nella sola chiamata al metodo ```map``` aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
 ```java
 try (MuskelProcessor<Long> muskelProcessor = range(FROM, COUNT)
 				.withContext(MuskelContext.builder().local().build())
@@ -28,6 +28,28 @@ try (MuskelProcessor<Long> muskelProcessor = range(FROM, COUNT)
 		}
 ```
 
+### Programma 2
+
+Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```flatMap``` calcola se divisibile per uno dei primi n/2 numeri e genera un nuovo MuskelProcessor di un solo element
+
+La versione parallela differisce nella sola chiamata al metodo ```flatMap``` aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
+
+```java
+try (MuskelProcessor<Long> muskelProcessor = range(FROM, COUNT)
+				.withContext(MuskelContext.builder().local().build())
+				.flatMap(
+						i -> range(2, i / 2)
+                                                                .takeFirst(k -> i % k == 0)
+								.defaultIfEmpty(i)
+								.map(x -> x.equals(i) ? x : null))
+				.filter(i -> i != null).count()) {
+
+			long numbers = muskelProcessor.toBlocking().getFirst();
+			assertEquals(TOTAL, numbers);
+			System.out.println(numbers);
+
+		}
+```
 
 
 
@@ -72,7 +94,7 @@ Avg: 70804 Min: 68982 Max: 71461
 Avg:  5709 Min:  5490 Max:  6250
 ```
 
-**Rapporto = 12.40**
+**Rapporto Avg Sequenziale/Parallelo = 12.40**
 
 
 # Test2
@@ -116,16 +138,5 @@ Avg: 113494 Min: 112072 Max: 118335
 Avg:  7245 Min:  6984 Max:  8248
 ```
 
-**Rapporto = 14.35**
+**Rapporto Avg Sequenziale/Parallelo = 14.35**
 
-
-
-Di questi esempi sono state presi due tipologie sequenziali e due parallele e, sono state messe a confronto
-E' quindi stato realizzato uno script Jmeter che esegue i singoli metodi 10 volte 
-
-
-
-
-
-
-contiene due versioni sequenziali e due versioni parallele, ho realizzato uno script jmeter che viene eseguito 10 volte per test
