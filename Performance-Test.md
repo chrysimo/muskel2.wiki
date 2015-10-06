@@ -5,57 +5,85 @@ All'interno dei Junit Test presenti nella classe LocalPrimeTest (examples/Prime)
 Per ogni metodo junit è stato realizzato un jmeter test che viene eseguito 10 volte.
 
  
+### Programma 1
 
+Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```flatMap``` calcola se divisibile per uno dei primi n/2 numeri e genera un nuovo MuskelProcessor di un solo elemento o vuoto
 
-### Programma 1 
+La versione parallela differisce nella sola chiamata al metodo ```flatMap``` aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
+
+```java
+long numbers = range(FROM, COUNT)
+		.withContext(MuskelContext.builder().local().build())
+		.flatMap(i -> range(2, i / 2)
+			   .takeFirst(k -> i % k == 0)
+			   .defaultIfEmpty(i)
+			   .flatMap(x -> x.equals(i) ? just(i) : empty()))
+		.count().toBlocking().getFirst();
+assertEquals(TOTAL, numbers);
+```
+
+### Programma 2 
 
 Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```map``` calcola se divisibile per uno dei primi n/2 numeri. Se si il numero viene escluso dalla lista risultante grazie all'uso della ```filter```.
 
 La versione parallela differisce nella sola chiamata al metodo ```map``` aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
 ```java
-try (MuskelProcessor<Long> muskelProcessor = range(FROM, COUNT)
-				.withContext(MuskelContext.builder().local().build())
-				.map(i -> range(2, i / 2)
-						.takeFirst(k -> i % k == 0)
-						.defaultIfEmpty(i)
-						.map(k -> k.equals(i) ? k : null)
-						.toBlocking().getFirst()).filter(i -> i != null)
-				.count()) {
-
-			long numbers = muskelProcessor.toBlocking().getFirst();
-			assertEquals(TOTAL, numbers);
-			System.out.println(numbers);
-		}
+long numbers = range(FROM, COUNT)
+		.withContext(MuskelContext.builder().local().build())
+		.map(i -> range(2, i / 2)
+			.takeFirst(k -> i % k == 0)
+			.defaultIfEmpty(i)
+			.map(k -> k.equals(i) ? k : null)
+			.toBlocking().getFirst()).filter(i -> i != null)
+		.count().toBlocking().getFirst();
+assertEquals(TOTAL, numbers);
 ```
-
-### Programma 2
-
-Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```flatMap``` calcola se divisibile per uno dei primi n/2 numeri e genera un nuovo MuskelProcessor di un solo element
-
-La versione parallela differisce nella sola chiamata al metodo ```flatMap``` aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
-
-```java
-try (MuskelProcessor<Long> muskelProcessor = range(FROM, COUNT)
-				.withContext(MuskelContext.builder().local().build())
-				.flatMap(
-						i -> range(2, i / 2)
-                                                                .takeFirst(k -> i % k == 0)
-								.defaultIfEmpty(i)
-								.map(x -> x.equals(i) ? x : null))
-				.filter(i -> i != null).count()) {
-
-			long numbers = muskelProcessor.toBlocking().getFirst();
-			assertEquals(TOTAL, numbers);
-			System.out.println(numbers);
-
-		}
-```
-
-
 
 # Test1
 
 Calcolo dei numeri primi da 2 a 100000 con Programma 1
+
+**Versione sequenziale (metodo ```sequentialFlatMapOnly()```)**
+```sh
+1444171399661,114304,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444171513985,112246,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444171626231,113233,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444171739465,113177,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444171852642,113477,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444171966120,113117,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172079238,113448,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172192689,113884,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172306573,113213,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172419787,113252,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+```
+
+**Risultato versione sequenziale**:
+```sh
+Avg: 113335 Min: 112246 Max: 114304
+```
+**Versione parallela (metodo ```parallelFlatMapOnly()```) con Thread pool di 22**
+
+```sh
+1444172613867,8179,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172622070,7138,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172629214,7183,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172636401,7390,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172643797,7108,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172650908,7225,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172658135,7026,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172665167,6942,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172672114,7045,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+1444172679159,7073,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
+```
+**Risultato versione parallela**:
+```sh
+Avg:  7230 Min:  6942 Max:  8179
+```
+
+**Rapporto Avg Sequenziale/Parallelo = 15.67**
+# Test2
+
+Calcolo dei numeri primi da 2 a 100000 con Programma 2
 
 **Versione sequenziale (metodo ```sequentialMap()```)**
 ```sh
@@ -95,48 +123,3 @@ Avg:  5709 Min:  5490 Max:  6250
 ```
 
 **Rapporto Avg Sequenziale/Parallelo = 12.40**
-
-
-# Test2
-
-Calcolo dei numeri primi da 2 a 100000 con Programma 2
-
-**Versione sequenziale (metodo ```sequentialFlatMapAndMap()```)**
-```sh
-1444167070561,118335,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444167188916,115958,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444167304876,112771,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444167417648,112826,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444167530474,112456,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444167642932,112806,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444167755739,112588,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444167868329,112400,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444167980730,112733,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444168093462,112072,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-```
-
-**Risultato versione sequenziale**:
-```sh
-Avg: 113494 Min: 112072 Max: 118335
-```
-**Versione parallela (metodo ```parallelFlatMapAndMap()```) con Thread pool di 22**
-
-```sh
-1444168431564,8248,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444168439834,7265,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444168447103,7199,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444168454307,7295,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444168461603,7204,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444168468811,7012,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444168475830,7027,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444168482858,6984,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444168489845,7038,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-1444168496884,7187,JUnit Request,1000,Test successful,Thread Group 1-1,text,true,0,1,1,0
-```
-**Risultato versione parallela**:
-```sh
-Avg:  7245 Min:  6984 Max:  8248
-```
-
-**Rapporto Avg Sequenziale/Parallelo = 14.35**
-
