@@ -33,12 +33,12 @@ La versione parallela è la seguente:
 
 ```java
 long numbers = range(FROM, COUNT)
-		.withContext(MuskelContext.builder().local().defaultPoolSize(POOLSIZE).build())
-		.flatMap(i -> range(2, i / 2)
-			   .takeFirst(k -> i % k == 0)
-			   .defaultIfEmpty(i)
-			   .flatMap(x -> x.equals(i) ? just(i) : empty()),MuskelExecutor.DEFAULT_LOCAL)
-		.count().toBlocking().getFirst();
+   .withContext(MuskelContext.builder().local().defaultPoolSize(POOLSIZE).build())
+    .flatMap(i -> range(2, i / 2)
+	   .takeFirst(k -> i % k == 0)
+	   .defaultIfEmpty(i)
+	   .flatMap(x -> x.equals(i) ? just(i) : empty()),MuskelExecutor.DEFAULT_LOCAL)
+	.count().toBlocking().getFirst();
 assertEquals(TOTAL, numbers);
 ```
 
