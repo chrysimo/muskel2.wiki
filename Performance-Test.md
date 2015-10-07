@@ -2,7 +2,7 @@
 All'interno del progetto examples/Prime sono presenti alcuni junit test di esempio che, utilizzando un algoritmo di complessità quadratica, calcolano i numeri primi all'interno di un determinato range.
 L'obiettivo del test non è quello di verificare la bontà dell'algoritmo bensì quella di calcolare quanto riesce a scalare il singolo programma aumentando la concorrenza.
 
-Sono stati selezionati due tipi di programmi e, per ognuna di essi è stato realizzato un jmeter test eseguito 10 volte per le seguenti modalità: single thread e 2,4,8,16 thread.
+Sono stati selezionati due tipi di programmi e, per ognuno di essi, è stato realizzato un jmeter test eseguito 10 volte con la seguente configurazione: single thread e 2,4,8,16 thread.
 
  
 ### Programma 1
@@ -284,3 +284,14 @@ Avg: 10583 Min: 10460 Max: 10926
 Avg:  6578 Min:  6268 Max:  7047
 ```
 **Rapporto Avg Sequenziale/Parallelo = 10.76**
+
+
+### Conclusioni
+ 
+Come si può vedere dai risultati dei due programmi, il secondo ha prestazioni decisamente migliori ma un rapporto Avg Sequenziale/Parallelo peggiore rispetto al primo.
+
+Il motivo è che la funzione ```flatMap``` ha un costo di gestione più elevato perché fatta per gestire n Stream asincroni che inviano i loro dati ad altrettanti ringbuffer. Tutto ciò ha un costo elevato per gestire, in questo caso, stream di 0 oppure 1 elemento. La ```flatMap```  non garantisce risultati ordinati e per questo scala meglio.
+
+Dovendo tornare un solo risultato la ```map``` è probabilmente più indicata in questi esempi ed infatti ottiene prestazioni migliori ma paga in sincronizzazione per via dei risultati ordinati.
+
+Ovviamente, essendo il risultato finale una count, non c'era bisogno di avere risultati ordinati...
