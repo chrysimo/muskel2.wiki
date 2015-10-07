@@ -1,4 +1,4 @@
-Il nodo server è un jar eseguibile che ha il compito di eseguire le richieste provenienti dai client.
+Il nodo server è un jar eseguibile che ha il compito di elaborare le richieste provenienti dai client.
 
 Ogni nodo server effettua il discovery di altri nodi utilizzando uno specifico indirizzo di multicast per poi connettersi via tcp alla porta selezionata in fase di startup.
 
