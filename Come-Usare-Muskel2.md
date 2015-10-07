@@ -2,7 +2,7 @@
 
 I seguenti esempi mostrano come utilizzare la libreria Muskel2 per scrivere programmi in cui tutta o parte dell'elaborazione viene eseguita sul server.
 
-Puoi trovare ulteriori esempi nella directory examples del progetto
+E' possibile trovare ulteriori esempi nella directory examples del progetto
 
 ### Hello World 
 Tutti gli esempi mostrati in questo paragrafo sono disponibili nella directory examples/HelloWorld
