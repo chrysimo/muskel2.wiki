@@ -17,7 +17,7 @@ Requisiti:
 
 ### Esempi di utilizzo
 
-A partire da una lista di profili utente si vuol effettuare la generazione della Thumbnail su uno specifico insieme di nodi "imageProcessorNodeGroup" e passare il risultati al gruppo di server responsabile per la loro memorizzazione "storeImageNodeGroup". In questo caso il programma non torna alcun controllo all'utente finale.
+A partire da una lista di profili utente presente localmente si vuol effettuare la generazione della Thumbnail su uno specifico insieme di nodi "imageProcessorNodeGroup" e passare il risultati al gruppo di server responsabile per la loro memorizzazione "storeImageNodeGroup". In questo caso il programma non torna alcun controllo all'utente finale.
 ```java
 MuskelProcessor.fromIterable(dao.getUserProfiles())
 	          .executeOn(buildRemote("imageProcessorNodeGroup"))
@@ -28,7 +28,7 @@ MuskelProcessor.fromIterable(dao.getUserProfiles())
 				});
 ```
 
-Oppure supponendo che il dao contenente la lista dei profili utenti si trovi su un server remoto, è possibile ottenere invocare l'operazione sul server ed ottenere il risultato in locale.
+Oppure supponendo che il dao contenente la lista dei profili utenti si trovi su un server remoto, è possibile invocare l'operazione sul server ed ottenere il risultato in locale.
 ```java
 List<Thumbnail> thumbnails = MuskelProcessor
    .executeOn(() -> MuskelProcessor.fromIterable(dao.getUserProfiles())
