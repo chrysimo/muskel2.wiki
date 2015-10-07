@@ -8,15 +8,4 @@ Requisiti:
 
 [[Build]]
 
-
-
-<code>getDataFromLocalMemory()		
-.skip(10)		
-.take(5)		
-.map({ s -> return s + " transformed" })		
-.forEach({ println "next => " + it })</code></pre></td>		
-<td><pre><code>getDataFromNetwork()		
-.skip(10)		
-.take(5)		
-.map({ s -> return s + " transformed" })		
-.subscribe({ println "onNext => " + it })</code>
+TODO
