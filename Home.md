@@ -31,8 +31,8 @@ MuskelProcessor.fromIterable(dao.getUserProfiles())
 Oppure supponendo che il dao contenente la lista dei profili utenti si trovi su un server remoto, è possibile ottenere invocare l'operazione sul server ed ottenere il risultato in locale.
 ```java
 List<Thumbnail> thumbnails = MuskelProcessor
-		.executeOn(() -> MuskelProcessor.fromIterable(dao.getUserProfiles())
-                .map(userProfile -> thumbnailService.generateThumbnail(userProfile)),buildRemote("profileNode"))
+   .executeOn(() -> MuskelProcessor.fromIterable(dao.getUserProfiles())
+   .map(userProfile -> thumbnailService.generateThumbnail(userProfile)),buildRemote("profileNode"))
 .toList().
 toBlocking().
 getFirst();
@@ -44,9 +44,9 @@ In questo caso la sola funzione map viene eseguita sul gruppo di server specific
 ```java
 MuskelProcessor.fromIterable(dao.getUserProfiles())
 	  ....
-      .map(userProfile -> thumbnailService.generateThumbnail(userProfile), buildRemote("nodeCalculator"))
+ .map(userProfile -> thumbnailService.generateThumbnail(userProfile), buildRemote("nodeCalculator"))
 		  ....
-       .subscribe(profileImage -> {			
+ .subscribe(profileImage -> {			
 					//Salva immagine 
 				});
 ```
