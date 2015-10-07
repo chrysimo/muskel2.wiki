@@ -1,30 +1,54 @@
 # Modalità esecuzione test
+All'interno del progetto examples/Prime sono presenti alcuni junit test di esempio che, utilizzando un algoritmo di complessità quadratica, calcolano i numeri primi all'interno di un determinato range.
+L'obiettivo del test non è quello di verificare la bontà dell'algoritmo bensì quella di calcolare quanto riesce a scalare il singolo programma aumentando la concorrenza.
 
-All'interno dei Junit Test presenti nella classe LocalPrimeTest (examples/Prime) vi sono diversi esempi per il calcolo dei numeri primi che utilizzano Muskel2. Sono stati prese due versioni, ognuna in versione sequenziale e parallela;
-
-Per ogni metodo junit è stato realizzato un jmeter test che viene eseguito 10 volte.
+Sono stati selezionati due tipi di programmi e, per ognuna di essi è stato realizzato un jmeter test eseguito 10 volte per le seguenti modalità: single thread e 2,4,8,16 e 24 thread.
 
  
 ### Programma 1
 
-Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```flatMap``` calcola se divisibile per uno dei primi n/2 numeri e genera un nuovo MuskelProcessor di un solo elemento o vuoto
+Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi calcola se divisibile per uno dei primi n/2 numeri utilizzando la funzione ```flatMap``` e genera un nuovo MuskelProcessor di un solo elemento o vuoto. La funzione  ```flatMap``` di solito si usa per emettere un nuovo stream di dati; in questo caso ne emetterà 0 oppure 1.
 
 La versione parallela differisce nella sola chiamata al metodo ```flatMap``` aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
 
 ```java
 long numbers = range(FROM, COUNT)
 		.withContext(MuskelContext.builder().local().build())
+	         .flatMap(i -> range(2, i / 2)
+		// La computazione si ferma al primo numero per cui i % k == 0
+		// -> quindi non primo
+			.takeFirst(k -> i % k == 0)
+		// defaultIfEmpty ritorna i se precedentemente non è
+		// arrivato nulla. In questo caso quando il numero è primo
+			.defaultIfEmpty(i)
+	// Se alla flatMap arriva i vuol dire che era prima e
+	// quindi lo elette usando just() altrimenti genera uno stream vuoto
+			.flatMap(x -> x.equals(i) ? just(i) : empty()))
+				// La count conta il numero di elementi presenti
+		.count()).toBlocking().getFirst();
+assertEquals(TOTAL, numbers);
+```
+
+La versione parallela è la seguente:
+
+```java
+long numbers = range(FROM, COUNT)
+		.withContext(MuskelContext.builder().local().defaultPoolSize(POOLSIZE).build())
 		.flatMap(i -> range(2, i / 2)
 			   .takeFirst(k -> i % k == 0)
 			   .defaultIfEmpty(i)
-			   .flatMap(x -> x.equals(i) ? just(i) : empty()))
+			   .flatMap(x -> x.equals(i) ? just(i) : empty()),MuskelExecutor.DEFAULT_LOCAL)
 		.count().toBlocking().getFirst();
 assertEquals(TOTAL, numbers);
 ```
 
+Il calcolo parallelo non avviene su tutto il programma per per tutto ciò che è contenuto all'interno della prima ```flatMap```
+
 ### Programma 2 
 
-Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```map``` calcola se divisibile per uno dei primi n/2 numeri. Se si il numero viene escluso dalla lista risultante grazie all'uso della ```filter```.
+Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```map``` calcola se divisibile per uno dei primi n/2 numeri. 
+
+Se si il numero viene escluso dalla lista risultante grazie all'uso della ```filter```.
 
 La versione parallela differisce nella sola chiamata al metodo ```map``` aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
 ```java
