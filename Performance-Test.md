@@ -287,7 +287,8 @@ Avg:  6578 Min:  6268 Max:  7047
 
 
 ### Conclusioni
- 
+Prima di tutto è necessario ricordare che il tempo per calcolare un numero primo "basso" può avere un costo maggiore in modalità multithread che su single thread.
+
 Come si può vedere dai risultati dei due programmi, il secondo ha prestazioni decisamente migliori ma un rapporto Avg Sequenziale/Parallelo peggiore rispetto al primo.
 
 Il motivo è che la funzione ```flatMap``` ha un costo di gestione più elevato perché fatta per gestire n Stream asincroni che inviano i loro dati ad altrettanti ringbuffer. Tutto ciò ha un costo elevato per gestire, in questo caso, stream di 0 oppure 1 elemento. La ```flatMap```  non garantisce risultati ordinati e per questo scala meglio.
