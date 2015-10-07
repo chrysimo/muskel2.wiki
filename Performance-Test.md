@@ -7,7 +7,7 @@ Sono stati selezionati due tipi di programmi e, per ognuna di essi è stato real
  
 ### Programma 1
 
-Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```flatMap`` calcola se divisibile per uno dei primi n/2 numeri e genera un nuovo Stream vuoto o di un solo elemento. La funzione  ```flatMap``` di solito si usa per emettere un nuovo stream di dati; in questo caso ne emette 0 oppure 1.
+Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```flatMap``` calcola se divisibile per uno dei primi n/2 numeri e genera un nuovo Stream vuoto o di un solo elemento. La funzione  ```flatMap``` di solito si usa per emettere un nuovo stream di dati; in questo caso ne emette 0 oppure 1.
 
 La versione parallela differisce nella sola chiamata al metodo ```flatMap``` aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
 
