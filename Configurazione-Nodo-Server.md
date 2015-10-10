@@ -29,6 +29,7 @@ $ java -jar muskel-server-x.y.z.jar --spring.config.location=/var/tmp/example.pr
 | logging.path|  E' il path dove scrivere il file di log spring.log      |    /tmp |
 | localexecutors|  E' possibile definire i nomi dei thread pool locali e il loro pool size. Il formato è nome:poolsize oppure nome (in questo caso prende il pool size della macchina). E' possibile definire più threadpool locali che devono essere separati da ,       |    local:Numero Thread |
 |clientPoolSize| E' il numero massimo di Thread, per client, che il server rende disponibili|16
+|sslEnabled|Se true abilita la comunicazione ssl tra i nodi e i client. Se abilitato è necessario configurare anche le  properties contenute nell'esempio| sslKeyStore (nome keystore), sslKeyStorePassword (password keystore), sslKeyManagerAlgorithm (esempio SunX509), sslTrustManagerAlgorithm (esempio SunX509), sslProtocol (esempio TLS)
 
 
 ### Creazione Plugin Custom sul nodo Server
