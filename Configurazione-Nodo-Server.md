@@ -1,6 +1,6 @@
 Il nodo server è un jar eseguibile che ha il compito di elaborare le richieste provenienti dai client.
 
-Ogni nodo server effettua il discovery di altri nodi utilizzando uno specifico indirizzo di multicast per poi connettersi via tcp alla porta selezionata in fase di startup.
+Ogni nodo server effettua il discovery di altri nodi utilizzando uno specifico indirizzo di multicast per poi connettersi via tcp alla porta selezionata in fase di startup. In alternativa è possibile configurare range di indirizzi tcp ai quali collegarsi direttamente
 
 Tutti i client ed i server appartenenti allo stesso cluster devono avere le stesse credenziali.
 
@@ -24,8 +24,9 @@ $ java -jar muskel-server-x.y.z.jar --spring.config.location=/var/tmp/example.pr
 | portNumber| Numero porta da aprire per la ricezione delle connessioni in ingresso        |    5701 |
 | portAutoIncrement| Se true il sistema cerca un nuova porta nel caso sia già in uso        |    true |
 | groups| Lista separata da , dei nomi di gruppi ai quali il server aderisce        |  |
-| multicastGroup| Il nome del gruppo di multicast utilizzato per la ricerca degli altri nodi server        |    224.2.2.3 |
-| multicastPort|  Il numero di porta del gruppo di multicast utilizzato per la ricerca degli altri nodi server       |    54327 |
+| discoveryMulticastGroup| Il nome del gruppo di multicast utilizzato per la ricerca degli altri nodi server        |    224.2.2.3 |
+| discoveryMulticastPort|  Il numero di porta del gruppo di multicast utilizzato per la ricerca degli altri nodi server       |    54327 |
+| discoveryTcpMembers|In alternativa al multicast è possibile configurare direttamente gli indirizzi i tcp ai quali il nodo deve collegarsi. Esempio host1 (in questo caso il nodo tenterà l'accesso a host1 dalla porta 5701 fino alla 5801), host1:7895, 192.168.1.0-9 (range di ip address)|
 | logging.path|  E' il path dove scrivere il file di log spring.log      |    /tmp |
 | localexecutors|  E' possibile definire i nomi dei thread pool locali e il loro pool size. Il formato è nome:poolsize oppure nome (in questo caso prende il pool size della macchina). E' possibile definire più threadpool locali che devono essere separati da ,       |    local:Numero Thread |
 |clientPoolSize| E' il numero massimo di Thread, per client, che il server rende disponibili|16
