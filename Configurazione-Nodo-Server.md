@@ -22,7 +22,7 @@ $ java -jar muskel-server-x.y.z.jar --spring.config.location=/var/tmp/example.pr
 | name      | Username da utilizzare per l'autenticazione dei client e server | muskel |
 | password      | Password da utilizzare per l'autenticazione dei client e server        |  password |
 | portNumber| Numero porta da aprire per la ricezione delle connessioni in ingresso        |    5701 |
-| portAutoIncrement| Se true il sistema cerca un nuova porta nel caso sia già in uso        |    true |
+| portAutoIncrement| Se true il sistema cerca un nuova porta nel caso fosse già in uso        |    true |
 | groups| Lista separata da , dei nomi di gruppi ai quali il server aderisce        |  |
 | discoveryMulticastGroup| Il nome del gruppo di multicast utilizzato per la ricerca degli altri nodi server        |    224.2.2.3 |
 | discoveryMulticastPort|  Il numero di porta del gruppo di multicast utilizzato per la ricerca degli altri nodi server       |    54327 |
