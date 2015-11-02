@@ -63,7 +63,7 @@ MuskelProcessor.from(1, 2, 3, 4, 5, 6)
        //MuskelContext definisce i Thread pool disponibili per il contesto di esecuzione locale
 	.withContext(MuskelContext.builder().local().build())
  //executeOn causa l'esecuzione del frammento di programma successivo su un altro Thread
-	.executeOn(MuskelExecutor.DEFAULT_LOCAL)
+	.executeOn(MuskelExecutor.local())
 	.map(i -> Thread.currentThread().getName() +  " Hello World " + i).toList()
 	.subscribe(s -> System.out.println(s));
 		
@@ -85,9 +85,9 @@ List<String> all = MuskelProcessor
 			 MuskelContext.builder().client()
 			.addAddress("localhost:5701").name("muskel")
 			.password("password").build())
-			// Il parametro DEFAULT_REMOTE è uno shortcut che indica di
+			// Il metodo remote è uno shortcut che indica di
 			// eseguire il comando in uno qualunque dei server remoti
-			.executeOn(MuskelExecutor.DEFAULT_REMOTE)
+			.executeOn(MuskelExecutor.remote())
 			.map(i -> Thread.currentThread().getName() + " Hello World "
 						+ i)
 			// Il comando doOnNext funge da sonda e viene utilizzato in
@@ -126,7 +126,7 @@ List<String> all = MuskelProcessor
 		    .from(1, 2, 3, 4, 5, 6)
 		    .withContext(MuskelContext.builder().local().build())
 		    .map(i -> Thread.currentThread().getName() + " Hello World "
-						+ i, MuskelExecutor.DEFAULT_LOCAL)
+						+ i, MuskelExecutor.local())
 		    .toList()
 		    .toBlocking()
 		    .getFirst();
@@ -146,7 +146,7 @@ List<String> all = MuskelProcessor
 					.addAddress("localhost:5701").name("muskel")
 					.password("password").build())
 				.map(i -> Thread.currentThread().getName() + " Hello World "
-						+ i, MuskelExecutor.DEFAULT_REMOTE)
+						+ i, MuskelExecutor.remote())
 			.toList()
 			.toBlocking()
 			.getFirst();
@@ -232,7 +232,7 @@ List<String> results =  MuskelProcessor
 				MuskelContext.builder().client()
 					.addAddress("localhost:5701").name("muskel")
 					.password("password").build())
-				.map(new MyInjectFuntion(), MuskelExecutor.DEFAULT_REMOTE)
+				.map(new MyInjectFuntion(), MuskelExecutor.remote())
 				.toList()
                                 .toBlocking()
                                 .getFirst();
@@ -246,4 +246,4 @@ Il nodo server può essere avviato (vedi parametri [[Configurazione Nodo Server]
 $ java -jar muskel-server-x.y.z.jar --groups=gruppo1,gruppo2,gruppo3
 ```
 
-Lato client basta sostituire a ``` MuskelExecutor.DEFAULT_REMOTE ``` con ``` MuskelExecutor.buildRemote("gruppo1") ``` per eseguire l'operazione in un nodo qualunque fra quelli appartenenti al gruppo "gruppo1" oppure ``` MuskelExecutor.buildRemote("!gruppo1") ``` se si vuole eseguire la funzione su un nodo non appartenente al gruppo.
+Lato client basta sostituire a ``` MuskelExecutor.remote()``` con ``` MuskelExecutor.remote("gruppo1") ``` per eseguire l'operazione in un nodo qualunque fra quelli appartenenti al gruppo "gruppo1" oppure ``` MuskelExecutor.remote("!gruppo1") ``` se si vuole eseguire la funzione su un nodo non appartenente al gruppo.
