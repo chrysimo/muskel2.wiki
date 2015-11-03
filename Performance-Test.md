@@ -9,7 +9,7 @@ Sono stati selezionati due tipi di programmi e, per ognuno di essi, è stato rea
 
 Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```flatMap``` calcola se divisibile per uno dei primi n/2 numeri e genera un nuovo Stream vuoto o di un solo elemento. La funzione  ```flatMap``` di solito si usa per emettere un nuovo stream di dati; in questo caso ne emette 0 oppure 1.
 
-La versione parallela differisce nella sola chiamata al metodo ```flatMap``` aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
+La versione parallela differisce nella sola chiamata al metodo ```flatMap``` aggiungendo come parametro  ```MuskelExecutor.local()```
 
 ```java
 long numbers = range(FROM, COUNT)
@@ -37,7 +37,7 @@ long numbers = range(FROM, COUNT)
     .flatMap(i -> range(2, i / 2)
 	   .takeFirst(k -> i % k == 0)
 	   .defaultIfEmpty(i)
-	   .flatMap(x -> x.equals(i) ? just(i) : empty()),MuskelExecutor.DEFAULT_LOCAL)
+	   .flatMap(x -> x.equals(i) ? just(i) : empty()),MuskelExecutor.local())
 	.count().toBlocking().getFirst();
 assertEquals(TOTAL, numbers);
 ```
@@ -48,7 +48,7 @@ Il calcolo parallelo non avviene su tutto il programma per per tutto ciò che è
 
 Il primo metodo ```range``` genera lo stream di numeri e, per ognuno di essi la ```map``` calcola se divisibile per uno dei primi n/2 numeri generando null se non primo ed i viceversa. Il valore nullo viene cancellato dalla lista risultate attraverso la ```filter```.
 
-La versione parallela differisce nella sola chiamata al metodo ```map``` aggiungendo come parametro  ```MuskelExecutor.DEFAULT_LOCAL```
+La versione parallela differisce nella sola chiamata al metodo ```map``` aggiungendo come parametro  ```MuskelExecutor.local()```
 ```java
 long numbers = range(FROM, COUNT)
 		.withContext(MuskelContext.builder().local().build())
@@ -77,7 +77,7 @@ long numbers = range(FROM, COUNT)
 			.takeFirst(k -> i % k == 0)
 			.defaultIfEmpty(i)
 			.map(k -> k.equals(i) ? k : null)
-			.toBlocking().getFirst(),MuskelExecutor.DEFAULT_LOCAL)
+			.toBlocking().getFirst(),MuskelExecutor.local())
 		.filter(i -> i != null)
 assertEquals(TOTAL, numbers);
 ```
